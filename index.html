@@ -13,25 +13,38 @@
 .primary{min-height:58px;width:100%;max-width:400px;border-radius:10px;transition:transform .15s,background .15s}.primary:hover{transform:translateY(-2px)}.primary:focus-visible{outline:3px solid white;outline-offset:5px}.smallctrl{max-width:400px;line-height:1.7}.actions button:last-child{grid-column:span 2}
 @media(max-height:700px){#overlay{align-items:flex-start;padding-top:20px;padding-bottom:20px}.intro h1{font-size:64px}.intro h2{margin:14px 0 10px}.intro p{font-size:15px;margin-bottom:12px}.controlCards{gap:5px;margin-bottom:12px}.controlCards div{padding:8px 12px}.smallctrl{margin-top:10px}}
 @media(max-width:650px){.controlCards div{gap:10px}.controlCards span{font-size:11px}.intro p{font-size:16px}.controlCards b{min-width:80px}}
+body:has(#overlay:not(.hidden)) #hud{opacity:0}#hud{transition:opacity .25s}.mission{border-radius:0 12px 12px 0}.radarPanel,.stats,.weapon{backdrop-filter:blur(12px)}.actions button:last-child{grid-column:auto}
 </style>
 </head><body>
 <canvas id="game" aria-label="Shadow City 3D game"></canvas>
 <div id="hud">
-<div class="top"><div><div class="brand">SHADOW CITY</div><div class="sub">SKYHOOK PROTOCOL</div><div class="mission"><div class="tiny">Current objective</div><strong id="mission">Learn to swing</strong><p id="objective">Hold Space to swing. Let go to fly.</p></div></div>
+<div class="top"><div><div class="brand">SHADOW CITY</div><div class="sub">SKYHOOK PROTOCOL</div><div class="mission"><div class="tiny">Current objective</div><strong id="mission">Learn to swing</strong><p id="objective">Hold S to swing. Let go to fly.</p></div></div>
 <div><div class="radarPanel"><div class="mapLabel tiny"><span>District 01</span><span>N</span></div><canvas id="map" width="240" height="240"></canvas></div><div class="topButtons"><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button></div></div></div>
 <div id="cross"></div><div id="hint"></div><div id="notice"></div><div id="flash"></div>
 <div class="bottom"><div class="stats"><div class="statline"><span class="tiny">Integrity</span><strong id="hp">100</strong></div><div class="bar"><i id="hpBar"></i></div><div class="statline"><span class="tiny">Momentum</span><strong><span id="speed">0</span> <small style="font-size:9px">M/S</small></strong></div><div class="bar blue"><i id="speedBar"></i></div></div>
-<div class="movement"><b>WASD / Arrows</b> Move · <b>Mouse</b> Look<br><b>Hold Space</b> Swing · Release to fly · <b>Click</b> Fire</div>
+<div class="movement"><b>Arrow keys</b> Move · <b>Space</b> Jump · <b>Mouse</b> Look<br><b>Hold S</b> Swing · Release to fly · <b>Click</b> Fire</div>
 <div class="weapon"><div class="chip">TRAINING SIM</div><div><strong id="ammo">12</strong><span> / ∞</span></div><p>CLICK TO FIRE · AUTO RELOAD</p></div></div></div>
-<div id="touch"><div class="pad"><span></span><button class="touchbtn" data-key="KeyW">▲</button><span></span><button class="touchbtn" data-key="KeyA">◀</button><button class="touchbtn" data-key="KeyS">▼</button><button class="touchbtn" data-key="KeyD">▶</button></div><div class="actions"><button class="touchbtn" data-key="KeyE">HOLD TO SWING</button><button class="touchbtn" data-key="shoot">FIRE</button></div></div>
-<div id="overlay"><div class="intro"><div class="chip">DISTRICT 01 · READY TO PLAY</div><h1>Shadow <span>City</span></h1><h2>Skyhook Protocol</h2><p>Your city. Your skyline.<br>Grab a tower, swing high, and let go to fly.</p><div class="controlCards"><div><b>01 · MOVE</b><span>WASD or arrow keys</span></div><div><b>02 · SWING</b><span>Hold Space · release to fly</span></div><div><b>03 · EXPLORE</b><span>Mouse to look · click to fire</span></div></div><button class="primary" id="start">Enter the city →</button><div class="smallctrl">Start on the rooftop. Hold Space to take off.<br>On a touchscreen, use the arrows and hold Swing.</div></div><div class="corner">Skyhook Protocol / The skyline is yours</div></div>
+<div id="touch"><div class="pad"><span></span><button class="touchbtn" data-key="KeyW">▲</button><span></span><button class="touchbtn" data-key="KeyA">◀</button><button class="touchbtn" data-key="ArrowDown">▼</button><button class="touchbtn" data-key="KeyD">▶</button></div><div class="actions"><button class="touchbtn" data-key="KeyS">HOLD TO SWING</button><button class="touchbtn" data-key="Space">JUMP</button><button class="touchbtn" data-key="shoot">FIRE</button></div></div>
+<div id="overlay"><div class="intro"><div class="chip">DISTRICT 01 · READY TO PLAY</div><h1>Shadow <span>City</span></h1><h2>Skyhook Protocol</h2><p>Your city. Your skyline.<br>Grab a tower, swing high, and let go to fly.</p><div class="controlCards"><div><b>01 · MOVE</b><span>Arrow keys · Space to jump</span></div><div><b>02 · SWING</b><span>Hold S · release to fly</span></div><div><b>03 · EXPLORE</b><span>Mouse to look · click to fire</span></div></div><button class="primary" id="start">Enter the city →</button><div class="smallctrl">Start on the rooftop. Hold S to take off.<br>On a touchscreen, use the arrows and hold Swing.</div></div><div class="corner">Skyhook Protocol / The skyline is yours</div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'), gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
 if(!gl){$('overlay').querySelector('p').textContent='This game requires WebGL. Please open it in a browser with hardware acceleration enabled.'; $('start').disabled=true;throw Error('WebGL unavailable')}
 const V=(x=0,y=0,z=0)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),norm=a=>mul(a,1/(len(a)||1)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>add(mul(a,1-t),mul(b,t)),rgb=(r,g,b)=>[r,g,b];
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
-let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 p,n,c;uniform mat4 vp;uniform vec3 cam;varying vec3 color;varying float fog;void main(){gl_Position=vp*vec4(p,1.);float l=.55+.45*max(dot(normalize(n),normalize(vec3(-.4,.85,.3))),0.);color=c*l;fog=clamp((distance(p,cam)-45.)/700.,0.,.83);}`));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;varying float fog;void main(){gl_FragColor=vec4(mix(color,vec3(.28,.39,.53),fog),1.);}`));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 p,n,c;uniform mat4 vp;varying vec3 world,normal,albedo;void main(){gl_Position=vp*vec4(p,1.);world=p;normal=n;albedo=c;}`));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec3 cam;varying vec3 world,normal,albedo;void main(){
+ vec3 N=normalize(normal),L=normalize(vec3(-.55,.75,-.35)),V=normalize(cam-world);
+ float diffuse=max(dot(N,L),0.),sky=.5+.5*N.y,rim=pow(1.-max(dot(N,V),0.),3.);
+ float glass=step(.1,albedo.b-albedo.r);
+ float spec=pow(max(dot(N,normalize(L+V)),0.),38.)*(.15+glass*.6);
+ vec3 lit=albedo*(vec3(.24,.32,.46)+vec3(1.12,.88,.64)*diffuse+vec3(.12,.24,.34)*sky);
+ lit+=vec3(.35,.67,.82)*spec+albedo*rim*.22;
+ float emission=step(.62,max(albedo.r,max(albedo.g,albedo.b)));lit+=albedo*emission*.33;
+ float fog=1.-exp(-distance(world,cam)*.0027);
+ vec3 haze=mix(vec3(.38,.47,.57),vec3(.12,.22,.34),clamp(world.y/180.,0.,1.));
+ vec3 color=mix(lit,haze,fog);color=color/(color+vec3(.7));color=pow(color,vec3(.82));
+ gl_FragColor=vec4(color,1.);
+}`));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
 const attrs=['p','n','c'].map(a=>gl.getAttribLocation(prog,a)), vpLoc=gl.getUniformLocation(prog,'vp'),camLoc=gl.getUniformLocation(prog,'cam');
 function perspective(f,asp,n,far){let t=1/Math.tan(f/2);return [t/asp,0,0,0,0,t,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function look(eye,target){let z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
@@ -39,6 +52,13 @@ function matmul(a,b){let r=new Array(16).fill(0);for(let c=0;c<4;c++)for(let row
 const faces=[[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]]],[[0,1,0],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]],[[0,-1,0],[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]]],[[0,0,1],[[1,-1,1],[1,1,1],[-1,1,1],[-1,-1,1]]],[[0,0,-1],[[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]]];
 let mesh=[];function vert(p,n,c){mesh.push(...p,...n,...c)}function box(p,s,c,yaw=0){let co=Math.cos(yaw),si=Math.sin(yaw);let rot=a=>[a[0]*co+a[2]*si,a[1],-a[0]*si+a[2]*co];for(let [n,vs] of faces){if(s[0]<.1 && Math.abs(n[0])!==1)continue;if(s[2]<.1 && Math.abs(n[2])!==1)continue;let nn=rot(n),ps=vs.map(v=>add(p,rot(v.map((q,i)=>q*s[i]/2))));for(let i of [0,1,2,0,2,3])vert(ps[i],nn,c)}}
 function beam(a,b,w,c){let d=norm(sub(b,a)),u=norm(cross(d,Math.abs(d[1])>.93?[1,0,0]:[0,1,0])),v=cross(d,u);let pts=[add(mul(u,w),mul(v,w)),add(mul(u,-w),mul(v,w)),add(mul(u,-w),mul(v,-w)),add(mul(u,w),mul(v,-w))];for(let i=0;i<4;i++){let j=(i+1)%4,n=norm(add(pts[i],pts[j]));let q=[add(a,pts[i]),add(b,pts[i]),add(b,pts[j]),add(a,pts[j])];for(let k of [0,1,2,0,2,3])vert(q[k],n,c)}}
+function ellipsoid(p,size,c){
+ const point=(u,v)=>[Math.cos(u)*Math.sin(v),Math.cos(v),Math.sin(u)*Math.sin(v)];
+ for(let i=0;i<12;i++)for(let j=0;j<8;j++){
+  let q=[point(i*Math.PI/6,j*Math.PI/8),point((i+1)*Math.PI/6,j*Math.PI/8),point((i+1)*Math.PI/6,(j+1)*Math.PI/8),point(i*Math.PI/6,(j+1)*Math.PI/8)];
+  for(let k of [0,1,2,0,2,3])vert(add(p,q[k].map((v,n)=>v*size[n])),norm(q[k].map((v,n)=>v/size[n])),c);
+ }
+}
 function upload(data,usage){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),usage);return {b,count:data.length/9}}
 function draw(obj){gl.bindBuffer(gl.ARRAY_BUFFER,obj.b);attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});gl.drawArrays(gl.TRIANGLES,0,obj.count)}
 let seed=91731;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const buildings=[],anchors=[];
@@ -54,6 +74,11 @@ for(let ix=-8;ix<=8;ix++)for(let iz=-8;iz<=8;iz++){
  if(Math.abs(ix)<=5&&Math.abs(iz)<=5){
  for(let y=3;y<h-1;y+=3.7){for(let dx=-w/2+2;dx<w/2-1;dx+=3.3){let wc=rnd()<.18?[.86,.63,.30]:rnd()<.55?[.24,.55,.68]:[.075,.14,.20];box([x+dx,y,z+d/2+.045],[1.7,1.55,.09],wc);let wc2=rnd()<.17?[.81,.59,.31]:[.16,.31,.41];box([x+dx,y,z-d/2-.045],[1.7,1.55,.09],wc2)}for(let dz=-d/2+2;dz<d/2-1;dz+=3.4){let wc=rnd()<.2?[.87,.64,.36]:[.15,.34,.46];box([x+w/2+.045,y,z+dz],[.09,1.55,1.7],wc);box([x-w/2-.045,y,z+dz],[.09,1.55,1.7],rnd()<.16?[.68,.51,.29]:[.16,.29,.39])}}
  }
+ if(Math.abs(ix)<6&&Math.abs(iz)<6){
+ for(let side of [-1,1]){box([x+side*w/2,h-.7,z],[.16,.18,d],[.15,.78,.91]);box([x,h-.7,z+side*d/2],[w,.18,.16],[.15,.78,.91])}
+ for(let y=10;y<h-3;y+=12)box([x,y,z+d/2+.13],[w,.22,.24],[.35,.41,.46]);
+ for(let v=0;v<3;v++){box([x+2+v*1.6,h+.5,z-2],[1,.7,2],[.3,.37,.42]);box([x+2+v*1.6,h+.88,z-2],[.8,.08,1.7],[.10,.17,.22])}
+}
  for(let dx of [-1,1])for(let dz of [-1,1]){let a=[x+dx*(w/2-.4),h+2.5,z+dz*(d/2-.4)];anchors.push(a);box([a[0],h+.75,a[2]],[.42,1.5,.42],[.11,.21,.27]);box([a[0],h+1.5,a[2]],[.56,.14,.56],[.48,.81,.87])}
  box([x-3,h+1,z-3],[4,2,3],[.22,.29,.34]);box([x-3,h+2.08,z-3],[4.2,.16,3.2],[.39,.46,.52]);
  if(rnd()<.22){box([x+3,h+3,z+3],[.22,6,.22],[.49,.57,.63]);box([x+3,h+6,z+3],[.7,.25,.7],[.95,.34,.27]);}
@@ -72,29 +97,29 @@ function aim(){return [Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(ya
 function bestAnchor(){let f=forward(), best=null,bs=-1e9;for(let a of anchors){let v=sub(a,pos),d=len(v),flat=Math.hypot(v[0],v[2]);if(d>115||d<9||v[1]<4)continue;let align=dot(norm([v[0],0,v[2]]),f);let score=align*50+clamp(v[1],0,40)*.7-d*.24;if(score>bs){bs=score;best=a}}return best}
 function attach(){if(!aimAnchor)return;anchor=aimAnchor;rope=Math.max(10,len(sub(pos,anchor))*.90);vel=add(vel,mul(forward(),8));vel[1]=Math.max(vel[1],10);grounded=false;swings++;toast('TETHER LOCKED')}
 function detach(){if(anchor){anchor=null;vel=add(vel,mul(forward(),4));vel[1]+=2;toast('RELEASE · MOMENTUM CARRIED')}}
-function keyDown(code){if(code==='Space')code='KeyE';if(paused&&code!=='Escape')return;if(!keys[code]){if(code==='Space'&&!paused){if(grounded){vel[1]=15;grounded=false;}else if(anchor){detach()}}if(code==='KeyR'&&ammo<12&&!reloading){reloading=.85;toast('RECHARGING ARC PULSE')}if(code==='Escape'&&started)pause()}keys[code]=true;if(code==='shoot')fire=true}
-function keyUp(code){if(code==='Space')code='KeyE';keys[code]=false;if(code==='shoot')fire=false}
+function keyDown(code){if(paused&&code!=='Escape')return;if(!keys[code]){if(code==='Space'&&!paused){if(grounded){vel[1]=15;grounded=false;}else if(anchor){detach()}}if(code==='KeyR'&&ammo<12&&!reloading){reloading=.85;toast('RECHARGING ARC PULSE')}if(code==='Escape'&&started)pause()}keys[code]=true;if(code==='shoot')fire=true}
+function keyUp(code){keys[code]=false;if(code==='shoot')fire=false}
 function pause(){Object.keys(keys).forEach(k=>keys[k]=false);fire=false;wasSwing=false;detach();paused=true;document.exitPointerLock?.();$('overlay').classList.remove('hidden');$('start').textContent='Resume the city →';}
 function start(){paused=false;started=true;$('overlay').classList.add('hidden');$('start').textContent='Resume the city →';if(matchMedia('(pointer:fine)').matches)try{let p=canvas.requestPointerLock?.();p?.catch?.(()=>{})}catch{}}
 $('start').onclick=start;$('pause').onclick=pause;$('reset').onclick=()=>{reset();if(paused)start()};
 addEventListener('keydown',e=>{if(['Space','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE'].includes(e.code))e.preventDefault();keyDown(e.code)});
 addEventListener('keyup',e=>keyUp(e.code));addEventListener('blur',()=>{if(started)pause()});
-canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('mousedown',e=>{if(paused)return;if(e.button===2)keyDown('KeyE');if(e.button===0)fire=true;if(document.pointerLockElement!==canvas&&matchMedia('(pointer:fine)').matches){try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}}});
-addEventListener('mouseup',e=>{if(e.button===2)keyUp('KeyE');if(e.button===0)fire=false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('mousedown',e=>{if(paused)return;if(e.button===2)keyDown('KeyS');if(e.button===0)fire=true;if(document.pointerLockElement!==canvas&&matchMedia('(pointer:fine)').matches){try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}}});
+addEventListener('mouseup',e=>{if(e.button===2)keyUp('KeyS');if(e.button===0)fire=false});
 addEventListener('mousemove',e=>{if(!paused&&(document.pointerLockElement===canvas||e.buttons===1)){yaw-=e.movementX*.0027;pitch=clamp(pitch-e.movementY*.0024,-.85,.73)}});
 let touchLook=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touchLook=[e.clientX,e.clientY,e.pointerId]});canvas.addEventListener('pointermove',e=>{if(touchLook&&e.pointerId===touchLook[2]){yaw-=(e.clientX-touchLook[0])*.005;pitch=clamp(pitch-(e.clientY-touchLook[1])*.004,-.85,.73);touchLook=[e.clientX,e.clientY,e.pointerId]}});canvas.addEventListener('pointerup',()=>touchLook=null);canvas.addEventListener('pointercancel',()=>touchLook=null);
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keyDown(k)};b.onpointerup=b.onpointercancel=e=>{e.preventDefault();keyUp(k)}});
 function shoot(){if(shootCD>0||reloading)return;if(ammo<=0){reloading=.85;return}ammo--;shootCD=.19;let f=aim(), best=null, score=-1;for(let d of drones){if(d.hp<=0)continue;let delta=sub(d.p,pos),dist=len(delta),alignment=dot(norm(delta),f);if(dist<115&&alignment>.86){let s=alignment-dist*.0008;if(s>score){score=s;best=d}}}let end=best?best.p:add(pos,mul(f,90));particles.push({a:add(pos,[.35,.45,.1]),b:end,life:.13,c:[.35,.95,1],w:.075});if(best){best.hp--;if(best.hp===0){cleared++;toast('DRONE NEUTRALIZED · '+cleared+'/6');for(let i=0;i<6;i++)particles.push({a:best.p,b:add(best.p,[(rnd()-.5)*5,(rnd()-.5)*5,(rnd()-.5)*5]),life:.3,c:[1,.6,.22],w:.08});if(cleared===6){win=true;toast('DISTRICT SECURE · ALL DRONES CLEARED')}}else toast('PULSE HIT')}if(ammo===0)reloading=.85}
 function physics(dt){
  clock+=dt;shootCD=Math.max(0,shootCD-dt);boostCD=Math.max(0,boostCD-dt);if(reloading){reloading-=dt;if(reloading<=0){reloading=0;ammo=12}}if(fire)shoot();
- let f=forward(),r=[-f[2],0,f[0]],m=V();if(keys.KeyW||keys.ArrowUp)m=add(m,f);if(keys.KeyS||keys.ArrowDown)m=sub(m,f);if(keys.KeyD||keys.ArrowRight)m=add(m,r);if(keys.KeyA||keys.ArrowLeft)m=sub(m,r);if(len(m))m=norm(m);
- aimAnchor=bestAnchor();let swing=keys.KeyE;if(swing&&!anchor&&aimAnchor)attach();if(!swing&&wasSwing)detach();wasSwing=swing;
+ let f=forward(),r=[-f[2],0,f[0]],m=V();if(keys.KeyW||keys.ArrowUp)m=add(m,f);if(keys.ArrowDown)m=sub(m,f);if(keys.KeyD||keys.ArrowRight)m=add(m,r);if(keys.KeyA||keys.ArrowLeft)m=sub(m,r);if(len(m))m=norm(m);
+ aimAnchor=bestAnchor();let swing=keys.KeyS;if(swing&&!anchor&&aimAnchor)attach();if(!swing&&wasSwing)detach();wasSwing=swing;
  if((keys.ShiftLeft||keys.ShiftRight)&&boostCD<=0){vel=add(vel,mul(len(m)?m:f,12));if(!grounded)vel[1]+=3;boostCD=1.6;toast('BOOST')}
  let prev=pos.slice();
  if(grounded&&!anchor){let target=mul(m,16);vel[0]+=(target[0]-vel[0])*Math.min(1,dt*9);vel[2]+=(target[2]-vel[2])*Math.min(1,dt*9)}
  else {vel=add(vel,mul(m,dt*(anchor?26:11)));vel[0]*=1-dt*.035;vel[2]*=1-dt*.035}
  vel[1]-=24*dt;let hspeed=Math.hypot(vel[0],vel[2]);if(hspeed>67){vel[0]*=67/hspeed;vel[2]*=67/hspeed}
- pos=add(pos,mul(vel,dt));if(anchor){if(keys.KeyW)rope=Math.max(7,rope-dt*4.5);let delta=sub(pos,anchor),d=len(delta);if(d>rope){let n=norm(delta);pos=add(anchor,mul(n,rope));let outward=dot(vel,n);if(outward>0)vel=sub(vel,mul(n,outward));}if(len(sub(pos,anchor))<5)detach()}
+ pos=add(pos,mul(vel,dt));if(anchor){if(keys.KeyW||keys.ArrowUp)rope=Math.max(7,rope-dt*4.5);let delta=sub(pos,anchor),d=len(delta);if(d>rope){let n=norm(delta);pos=add(anchor,mul(n,rope));let outward=dot(vel,n);if(outward>0)vel=sub(vel,mul(n,outward));}if(len(sub(pos,anchor))<5)detach()}
  grounded=false;let base=1.45;
  for(let b of buildings){let inside=Math.abs(pos[0]-b.x)<b.w/2+.35&&Math.abs(pos[2]-b.z)<b.d/2+.35;if(!inside)continue;let top=b.h+1.55;if(prev[1]>=top-.15&&pos[1]<=top&&vel[1]<=0){base=Math.max(base,top)}else if(pos[1]<top-.1&&prev[1]<top){let dx=(b.w/2+.4)-Math.abs(pos[0]-b.x),dz=(b.d/2+.4)-Math.abs(pos[2]-b.z);if(dx<dz){pos[0]=b.x+Math.sign(pos[0]-b.x||1)*(b.w/2+.45);vel[0]*=-.12}else{pos[2]=b.z+Math.sign(pos[2]-b.z||1)*(b.d/2+.45);vel[2]*=-.12}}}
  if(pos[1]<=base){pos[1]=base;vel[1]=0;grounded=true;if(anchor&&len(sub(anchor,pos))>rope+.1)detach()}
@@ -102,19 +127,40 @@ function physics(dt){
  for(let d of drones){if(d.hp<=0)continue;d.p=add(d.base,[Math.sin(clock*.8+d.t)*2.1,Math.sin(clock*1.9+d.t)*.65,Math.cos(clock*.8+d.t)*2.1]);let ds=len(sub(d.p,pos));d.shot-=dt;if(ds<26&&d.shot<=0){particles.push({a:d.p,b:pos.slice(),life:.12,c:[1,.3,.35],w:.075});health=Math.max(0,health-4);flash=.7;d.shot=2.4;if(health===0){reset();toast('INTEGRITY RESTORED · RETRY')}}}
  particles.forEach(p=>p.life-=dt);for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);if(clock>noticeUntil)$('notice').style.opacity=0;flash=Math.max(0,flash-dt*2);$('flash').style.opacity=flash;
 }
-function actor(){let f=forward(),right=[f[2],0,-f[0]],p=pos, c=[.075,.13,.20],trim=[.18,.75,.88],light=[.64,.95,1],gray=[.26,.38,.47],swing=anchor?1:0;let local=(x,y,z)=>add(p,add(mul(right,x),[f[0]*z,y,f[2]*z]));let torso=local(0,.08,0);box(torso,[.7,.88,.44],c,yaw);box(local(0,.3,.24),[.5,.12,.08],trim,yaw);box(local(0,-.23,.24),[.66,.16,.09],gray,yaw);box(local(0,.73,0),[.46,.50,.45],gray,yaw);box(local(0,.75,.25),[.42,.17,.06],light,yaw);box(local(0,.96,0),[.35,.09,.37],c,yaw);box(local(0,.15,-.25),[.46,.58,.2],gray,yaw);box(local(0,.15,-.37),[.18,.4,.08],trim,yaw);
- let stride=grounded?Math.sin(clock*10)*Math.min(1,len(vel)/12):.45;for(let i of [-1,1]){let shoulder=local(i*.46,.38,0),hand=anchor&&i===1?add(p,mul(norm(sub(anchor,p)),1.15)):local(i*.58,-.30, stride*i*.30+.1);beam(shoulder,hand,.14,c);box(hand,[.23,.23,.23],trim,yaw);let hip=local(i*.19,-.34,0),knee=local(i*.20,-.79,stride*i*.3-.15*swing),foot=local(i*.22,-1.30,-stride*i*.30-.55*swing);beam(hip,knee,.15,c);beam(knee,foot,.13,gray);box(foot,[.32,.25,.48],c,yaw)}}
+function actor(){let f=forward(),right=[f[2],0,-f[0]],p=pos, c=[.075,.13,.20],trim=[.18,.75,.88],light=[.64,.95,1],gray=[.26,.38,.47],swing=anchor?1:0;let local=(x,y,z)=>add(p,add(mul(right,x),[f[0]*z,y,f[2]*z]));let torso=local(0,.08,0);ellipsoid(torso,[.39,.55,.26],c);box(local(0,.3,.24),[.5,.12,.08],trim,yaw);box(local(0,-.23,.24),[.66,.16,.09],gray,yaw);ellipsoid(local(0,.77,0),[.25,.31,.24],c);box(local(0,.75,.25),[.42,.17,.06],light,yaw);box(local(0,.96,0),[.35,.09,.37],c,yaw);box(local(0,.15,-.25),[.46,.58,.2],gray,yaw);box(local(0,.15,-.37),[.18,.4,.08],trim,yaw);
+ let stride=grounded?Math.sin(clock*10)*Math.min(1,len(vel)/12):.45;for(let i of [-1,1]){let shoulder=local(i*.46,.38,0),hand=anchor&&i===1?add(p,mul(norm(sub(anchor,p)),1.15)):local(i*.58,-.30, stride*i*.30+.1);beam(shoulder,hand,.11,c);ellipsoid(shoulder,[.17,.19,.17],gray);box(hand,[.23,.23,.23],trim,yaw);let hip=local(i*.19,-.34,0),knee=local(i*.20,-.79,stride*i*.3-.15*swing),foot=local(i*.22,-1.30,-stride*i*.30-.55*swing);beam(hip,knee,.13,c);ellipsoid(knee,[.15,.17,.15],trim);beam(knee,foot,.11,gray);box(foot,[.32,.25,.48],c,yaw)}}
+function segmentBox(a,b,lo,hi){
+ let near=0,far=1,d=sub(b,a);
+ for(let i=0;i<3;i++){
+  if(Math.abs(d[i])<1e-8){if(a[i]<lo[i]||a[i]>hi[i])return null;continue}
+  let t1=(lo[i]-a[i])/d[i],t2=(hi[i]-a[i])/d[i];
+  near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));
+  if(near>far)return null;
+ }
+ return near;
+}
+function clipCamera(focus,want){
+ let distance=len(sub(want,focus)),fraction=1;
+ for(let b of buildings){
+  let hit=segmentBox(focus,want,[b.x-b.w/2-.24,-1,b.z-b.d/2-.24],[b.x+b.w/2+.24,b.h+.35,b.z+b.d/2+.24]);
+  if(hit!==null)fraction=Math.min(fraction,Math.max(0,hit-.20/(distance||1)));
+ }
+ let result=lerp(focus,want,fraction);result[1]=Math.max(.4,result[1]);return result;
+}
 function render(){
- let width=Math.min(innerWidth*devicePixelRatio,1800),height=Math.min(innerHeight*devicePixelRatio,1200);if(canvas.width!==Math.floor(width)||canvas.height!==Math.floor(height)){canvas.width=width;canvas.height=height}gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.DEPTH_TEST);gl.clearColor(.26,.37,.52,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- let f=forward(),target=add(pos,[f[0]*7,1.2+Math.sin(pitch)*11,f[2]*7]);let speed=Math.hypot(vel[0],vel[2]),distance=7.8+speed*.026;let want=add(pos,[-f[0]*distance,3.5-Math.sin(pitch)*3,-f[2]*distance]); // keep camera above collision surfaces
- for(let b of buildings){if(Math.abs(want[0]-b.x)<b.w/2+.4&&Math.abs(want[2]-b.z)<b.d/2+.4&&want[1]<b.h+1.5)want[1]=b.h+1.5}
- cam=lerp(cam,want,.19);let vp=matmul(perspective((71+Math.min(12,speed*.18))*Math.PI/180,canvas.width/canvas.height,.15,870),look(cam,target));gl.uniformMatrix4fv(vpLoc,false,new Float32Array(vp));gl.uniform3fv(camLoc,cam);draw(city);
+ let width=Math.min(innerWidth*devicePixelRatio,1800),height=Math.min(innerHeight*devicePixelRatio,1200);if(canvas.width!==Math.floor(width)||canvas.height!==Math.floor(height)){canvas.width=width;canvas.height=height}gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.DEPTH_TEST);gl.clearColor(.20,.31,.44,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let f=forward(),focus=add(pos,[0,.65,0]),target=add(focus,[f[0]*2,Math.sin(pitch)*5,f[2]*2]);
+ let speed=Math.hypot(vel[0],vel[2]),distance=6.8+Math.min(1.5,speed*.02);
+ let want=add(focus,[-f[0]*distance*Math.cos(pitch),2.4-Math.sin(pitch)*distance,-f[2]*distance*Math.cos(pitch)]);
+ // Shorten the camera arm before geometry can cover the player. Check again after smoothing.
+ want=clipCamera(focus,want);cam=clipCamera(focus,lerp(cam,want,.22));
+ let vp=matmul(perspective((65+Math.min(6,speed*.1))*Math.PI/180,canvas.width/canvas.height,.08,870),look(cam,target));gl.uniformMatrix4fv(vpLoc,false,new Float32Array(vp));gl.uniform3fv(camLoc,cam);draw(city);
  mesh=[];actor();if(anchor){let hand=add(pos,mul(norm(sub(anchor,pos)),1.15));beam(hand,anchor,.047,[.9,1,1]);beam(hand,anchor,.018,[.32,.92,1]);box(anchor,[.7,.28,.7],[.29,1,1])}else if(aimAnchor){box(aimAnchor,[.45,.45,.45],[.22,1,.92])}
  for(let d of drones){if(d.hp<=0)continue;let p=d.p;box(p,[1.25,.38,.88],[.12,.18,.23],clock*.6);box(add(p,[0,0,.5]),[.7,.20,.18],[.96,.32,.34]);for(let s of [-1,1]){let q=add(p,[s*.74,0,0]);beam(p,q,.09,[.25,.35,.43]);box(q,[.53,.19,.53],[.29,.43,.52]);box(add(q,[0,.12,0]),[.8,.05,.12],[.37,.82,.96],clock*16)}box(add(p,[0,.75,0]),[1.4,.08,.12],[.24,.20,.25]);box(add(p,[-.7+.7*d.hp/3,.78,0]),[1.4*d.hp/3,.1,.14],[1,.40,.35])}
  for(let p of particles)beam(p.a,p.b,p.w,p.c);gl.bindBuffer(gl.ARRAY_BUFFER,dynamic.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);dynamic.count=mesh.length/9;draw(dynamic);
  // HUD
- $('hp').textContent=health;$('hpBar').style.width=health+'%';$('speed').textContent=Math.round(speed);$('speedBar').style.width=Math.min(100,speed/67*100)+'%';$('ammo').textContent=reloading?'…':ammo;$('hint').textContent=anchor?'SWINGING · RELEASE SPACE TO FLY':aimAnchor?'HOLD SPACE TO SWING':'LOOK TOWARD A TALLER TOWER · HOLD SPACE';
- if(swings===0){$('mission').textContent='Learn to swing';$('objective').textContent='Hold Space to swing. Let go to fly.'}else if(!win){$('mission').textContent='Clear the rooftops · '+cleared+'/6';$('objective').textContent='Swing across the district and fire pulses at the marked training drones.'}else{$('mission').textContent='District secure';$('objective').textContent='All six drones disabled. Explore freely or reset.'}
+ $('hp').textContent=health;$('hpBar').style.width=health+'%';$('speed').textContent=Math.round(speed);$('speedBar').style.width=Math.min(100,speed/67*100)+'%';$('ammo').textContent=reloading?'…':ammo;$('hint').textContent=anchor?'SWINGING · RELEASE S TO FLY':aimAnchor?'HOLD S TO SWING':'LOOK TOWARD A TALLER TOWER · HOLD S';
+ if(swings===0){$('mission').textContent='Learn to swing';$('objective').textContent='Hold S to swing. Let go to fly.'}else if(!win){$('mission').textContent='Clear the rooftops · '+cleared+'/6';$('objective').textContent='Swing across the district and fire pulses at the marked training drones.'}else{$('mission').textContent='District secure';$('objective').textContent='All six drones disabled. Explore freely or reset.'}
  const mc=$('map').getContext('2d'), sz=240,scale=.72;mc.clearRect(0,0,sz,sz);mc.fillStyle='#091623';mc.fillRect(0,0,sz,sz);mc.save();mc.translate(120,120);for(let b of buildings){let x=(b.x-pos[0])*scale,z=-(b.z-pos[2])*scale;if(Math.abs(x)>140||Math.abs(z)>140)continue;mc.fillStyle='#294759';mc.fillRect(x-b.w*scale/2,z-b.d*scale/2,b.w*scale,b.d*scale)}for(let d of drones){if(d.hp<=0)continue;let x=(d.p[0]-pos[0])*scale,z=-(d.p[2]-pos[2])*scale;mc.fillStyle='#ff6d70';mc.beginPath();mc.arc(x,z,4,0,Math.PI*2);mc.fill()}if(anchor){mc.strokeStyle='#6de9ff';mc.beginPath();mc.moveTo(0,0);mc.lineTo((anchor[0]-pos[0])*scale,-(anchor[2]-pos[2])*scale);mc.stroke()}mc.rotate(yaw);mc.fillStyle='#80ebff';mc.beginPath();mc.moveTo(0,-9);mc.lineTo(6,6);mc.lineTo(0,3);mc.lineTo(-6,6);mc.closePath();mc.fill();mc.restore();mc.strokeStyle='#89b6cd30';mc.strokeRect(.5,.5,239,239);
 }
 let last=performance.now();function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!paused){let steps=Math.max(1,Math.ceil(dt/.012));for(let i=0;i<steps;i++)physics(dt/steps)}else aimAnchor=bestAnchor();render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
